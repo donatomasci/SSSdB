@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SSSdB">
+<title>SSSdB · Livelli e distanza</title>
+<style>
+
+  :root {
+    --sss-red: #C8102E;
+    --sss-red-dark: #9A0C23;
+    --sss-red-tint: #FCDDE2;
+    --sss-accent: #DDE3F0;
+    --sss-accent-dark: #4D5A8E;
+    --sss-accent-mid: #7482BB;
+    --bg: #F7F4EE;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --text-muted: #6B6B6B;
+    --text-faint: #9B9B95;
+    --border: #E4E1D9;
+    --border-strong: #C9C5BB;
+    --amber: #B8860B;
+    --amber-bg: #FFF4D4;
+    --danger: #B91C1C;
+    --danger-bg: #FEE2E2;
+    --sky: #2E6DB4;
+    --sky-bg: #E4EEF8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A1A19;
+      --card: #232321;
+      --text: #F0EFEA;
+      --text-muted: #A0A099;
+      --text-faint: #6A6A65;
+      --border: #34342F;
+      --border-strong: #4A4A43;
+      --sss-red-tint: #3A1C22;
+      --sss-accent: #2A2F3D;
+      --sss-accent-dark: #9AAACD;
+      --sss-accent-mid: #7482BB;
+      --amber-bg: #3D2F10;
+      --danger-bg: #3D1818;
+      --sky: #6EA8E0;
+      --sky-bg: #1C2A3A;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Calibri, "Trebuchet MS", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: var(--sss-red);
+    color: white;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  header img.logo {
+    height: 38px; width: auto; display: block;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+  }
+  header .title-block { flex: 1; min-width: 0; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+  header .subtitle {
+    font-size: 11px; opacity: 0.9; margin-top: 1px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  header .lang {
+    display: flex; background: rgba(255,255,255,0.16);
+    border-radius: 7px; padding: 2px; flex-shrink: 0;
+  }
+  header .lang button {
+    background: transparent; border: 0; color: rgba(255,255,255,0.75);
+    font-size: 12px; font-weight: 700; padding: 5px 8px; border-radius: 5px;
+    cursor: pointer; font-family: inherit;
+  }
+  header .lang button.active { background: white; color: var(--sss-red); }
+
+  main { padding: 12px; max-width: 540px; margin: 0 auto; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card h2 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 700;
+    color: var(--sss-red); letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 10px; }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; min-width: 0; }
+  .field label {
+    font-size: 12px; color: var(--text-muted);
+    margin-bottom: 4px; font-weight: 500;
+  }
+  .field .stepper {
+    display: flex; align-items: stretch;
+    background: var(--sss-accent); border-radius: 8px;
+    border: 1px solid var(--sss-accent-dark);
+    overflow: hidden;
+  }
+  .field .stepper button {
+    background: transparent; border: 0; width: 34px;
+    font-size: 20px; font-weight: 400; cursor: pointer;
+    color: var(--text); font-family: inherit; flex-shrink: 0;
+    transition: background 0.1s;
+  }
+  .field .stepper button:active { background: rgba(0,0,0,0.08); }
+  .field .stepper input {
+    flex: 1; background: transparent; border: 0; outline: none;
+    text-align: center; font-size: 17px; font-weight: 600;
+    color: var(--text); font-family: inherit;
+    -moz-appearance: textfield; min-width: 0; width: 100%;
+  }
+  .field .stepper input::-webkit-outer-spin-button,
+  .field .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .field .unit-suffix {
+    align-self: center; padding-right: 8px;
+    font-size: 11px; color: var(--text-muted); flex-shrink: 0;
+  }
+
+  details.adv { margin-top: 10px; }
+  details.adv summary {
+    list-style: none; cursor: pointer; font-size: 12px;
+    color: var(--sss-accent-mid); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px; padding: 2px 0;
+  }
+  details.adv summary::-webkit-details-marker { display: none; }
+  details.adv summary::before { content: '\25B8'; transition: transform 0.15s; }
+  details.adv[open] summary::before { transform: rotate(90deg); }
+  details.adv .adv-body { margin-top: 10px; }
+
+  .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pill {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 10px; font-size: 13px;
+    cursor: pointer; transition: all 0.15s; font-family: inherit;
+    color: var(--text); flex: 1; text-align: center; min-width: 0;
+  }
+  .pill.active {
+    background: var(--sss-red); color: white; border-color: var(--sss-red);
+  }
+
+  /* Diagram */
+  .diagram-card { padding: 8px; }
+  svg.scheme { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .scheme-status {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 12px; font-weight: 700; padding: 6px; margin-top: 2px;
+    border-radius: 6px;
+  }
+  .scheme-status.shadow { color: var(--sky); background: var(--sky-bg); }
+  .scheme-status.los { color: var(--amber); background: var(--amber-bg); }
+
+  /* Headline result */
+  .headline {
+    background: var(--sss-red-tint); border: 1px solid var(--sss-red);
+    border-radius: 10px; padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .headline .big {
+    font-size: 38px; font-weight: 800; color: var(--sss-red);
+    font-variant-numeric: tabular-nums; line-height: 1; flex-shrink: 0;
+  }
+  .headline .big small { font-size: 15px; font-weight: 700; }
+  .headline .desc { font-size: 12.5px; color: var(--text); line-height: 1.35; }
+  .headline .desc b { color: var(--sss-red); }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat {
+    background: var(--bg); border-radius: 6px; padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px;
+  }
+  .stat .lbl { color: var(--text-muted); font-size: 12px; }
+  .stat .val { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  svg.chart { width: 100%; height: 190px; display: block; }
+  .chart-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+  table.spec {
+    width: 100%; border-collapse: collapse;
+    font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 8px;
+  }
+  table.spec th, table.spec td {
+    padding: 4px 5px; text-align: center; border-bottom: 1px solid var(--border);
+  }
+  table.spec th {
+    font-weight: 700; color: var(--text-muted); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  table.spec td.freq { color: var(--text-muted); font-weight: 500; }
+  table.spec td.att { color: var(--sss-accent-mid); font-weight: 600; }
+  table.spec input.lw {
+    width: 52px; background: var(--amber-bg); border: 1px solid var(--amber);
+    border-radius: 4px; text-align: center; font-size: 12.5px; font-weight: 600;
+    color: var(--text); font-family: inherit; padding: 2px; -moz-appearance: textfield;
+  }
+  table.spec input.lw::-webkit-outer-spin-button,
+  table.spec input.lw::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .spec-tot {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px;
+  }
+  .spec-tot .stat .val { color: var(--sss-red); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 4px; }
+  .btn {
+    padding: 11px 6px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--card);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--sss-red); color: white; border-color: var(--sss-red); }
+
+  .info-banner {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 8px;
+    padding: 9px 12px; font-size: 12px; margin: 0 0 10px; line-height: 1.45;
+  }
+  .info-banner b { color: var(--text); }
+
+  footer { text-align: center; padding: 16px 14px 26px; color: var(--text-faint); }
+  footer img { height: 64px; width: auto; opacity: 0.65; margin-bottom: 6px; }
+  footer .small { font-size: 11px; line-height: 1.55; }
+  footer .cta { font-size: 11.5px; color: var(--text-muted); margin-top: 7px; }
+  footer .cta a { color: var(--sss-red); text-decoration: none; font-weight: 700; }
+
+  .hidden { display: none !important; }
+
+  /* ============ PRINT ============ */
+  .print-only { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 15mm 14mm; }
+    body { background: white !important; color: black !important; font-size: 10pt; padding: 0; }
+    header, main, footer { display: none !important; }
+    .print-only { display: block !important; }
+    .pr-header {
+      display: flex; align-items: center; gap: 16px;
+      border-bottom: 3px solid #C8102E; padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .pr-header img { height: 58px; width: auto; }
+    .pr-header h1 { margin: 0; font-size: 16pt; font-weight: 700; color: #C8102E; }
+    .pr-header .pr-sub { font-size: 10pt; color: #444; margin-top: 2px; }
+    .pr-header .pr-date { font-size: 9pt; color: #888; margin-top: 3px; }
+    .pr-section { margin-bottom: 13px; break-inside: avoid; }
+    .pr-section h2 {
+      font-size: 9pt; font-weight: 700; color: #C8102E; text-transform: uppercase;
+      letter-spacing: 1px; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid #CCC;
+    }
+    .pr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 12px; font-size: 9.5pt; }
+    .pr-grid .pr-item { display: flex; justify-content: space-between; padding: 3px 8px; background: #F7F4EE; border-radius: 3px; }
+    .pr-grid .pr-item .pr-lbl { color: #666; }
+    .pr-grid .pr-item .pr-val { font-weight: 700; }
+    .pr-headline { background: #FCDDE2; border-left: 4px solid #C8102E; padding: 8px 12px; margin-bottom: 8px; }
+    .pr-headline .v { font-size: 15pt; font-weight: 800; color: #C8102E; }
+    .pr-headline .d { font-size: 9pt; color: #444; margin-top: 2px; }
+    .pr-chart svg { width: 100%; height: 62mm; }
+    table.pr-spec { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    table.pr-spec th, table.pr-spec td { padding: 3px 5px; text-align: center; border: 1px solid #DDD; }
+    table.pr-spec th { background: #F7F4EE; font-weight: 700; }
+    .pr-footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #CCC; font-size: 8pt; color: #888; text-align: center; }
+  }
+
+  /* ===== Doc modal (Metodo e formule) ===== */
+  .help-btn { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.16); border: 0; color: white; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    display: flex; align-items: center; justify-content: center; }
+  .help-btn:active { transform: scale(0.94); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--card); color: var(--text); width: 100%; max-width: 560px;
+    max-height: 88vh; border-radius: 16px 16px 0 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; box-shadow: 0 -4px 24px rgba(0,0,0,0.3); }
+  .modal-head { position: sticky; top: 0; background: var(--sss-red); color: white;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    border-radius: 16px 16px 0 0; }
+  .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .modal-head button { background: rgba(255,255,255,0.2); border: 0; color: white;
+    width: 28px; height: 28px; border-radius: 50%; font-size: 17px; cursor: pointer; font-family: inherit; line-height: 1; }
+  .modal-body { padding: 16px; }
+  .modal-body h4 { font-size: 12px; color: var(--sss-red); text-transform: uppercase;
+    letter-spacing: 0.6px; margin: 16px 0 6px; }
+  .modal-body h4:first-child { margin-top: 0; }
+  .modal-body p { font-size: 13.5px; line-height: 1.5; margin: 0 0 8px; }
+  .modal-body ul { font-size: 13.5px; line-height: 1.5; margin: 0 0 8px; padding-left: 18px; }
+  .modal-body li { margin-bottom: 3px; }
+  .modal-body .eq { background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin: 8px 0; font-size: 14px;
+    font-family: "Cambria Math", Cambria, Georgia, serif; overflow-x: auto; white-space: nowrap; }
+  .modal-body .where { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 4px 0 10px; }
+  .modal-body .ref { font-size: 11.5px; color: var(--text-faint); margin-top: 14px;
+    border-top: 1px solid var(--border); padding-top: 8px; }
+  @media (min-width: 560px) { .modal-bg { align-items: center; } .modal { border-radius: 16px; max-height: 85vh; } }
+
+/* ===== On-screen PDF capture (html2canvas source) ===== */
+.print-only.pdf-capture {
+  display: block !important; position: fixed; left: -10000px; top: 0;
+  width: 760px; background: #fff; color: #000; padding: 32px 36px; z-index: -1;
+  font-family: Calibri, 'Segoe UI', system-ui, sans-serif; font-size: 14px;
+}
+.pdf-capture .pr-header { display: flex; align-items: center; gap: 18px;
+  border-bottom: 3px solid #C8102E; padding-bottom: 12px; margin-bottom: 18px; }
+.pdf-capture .pr-header img { height: 60px; width: auto; }
+.pdf-capture .pr-header h1 { margin: 0; font-size: 23px; font-weight: 700; color: #C8102E; }
+.pdf-capture .pr-header .pr-sub { font-size: 13px; color: #444; margin-top: 2px; }
+.pdf-capture .pr-header .pr-date { font-size: 12px; color: #888; margin-top: 3px; }
+.pdf-capture .pr-section { margin-bottom: 18px; }
+.pdf-capture .pr-section h2 { font-size: 12px; font-weight: 700; color: #C8102E; text-transform: uppercase;
+  letter-spacing: 1px; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #CCC; }
+.pdf-capture .pr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 16px; font-size: 13px; }
+.pdf-capture .pr-grid .pr-item { display: flex; justify-content: space-between; padding: 5px 10px;
+  background: #F7F4EE; border-radius: 4px; }
+.pdf-capture .pr-grid .pr-item .pr-lbl { color: #666; }
+.pdf-capture .pr-grid .pr-item .pr-val { font-weight: 700; }
+.pdf-capture .pr-headline { background: #FCDDE2; border-left: 5px solid #C8102E; padding: 11px 16px; margin-bottom: 12px; }
+.pdf-capture .pr-headline .v { font-size: 21px; font-weight: 800; color: #C8102E; }
+.pdf-capture .pr-headline .d { font-size: 13px; color: #444; margin-top: 2px; }
+.pdf-capture .pr-diagrams { display: flex; gap: 14px; align-items: flex-start; }
+.pdf-capture .pr-diagrams > div { flex: 1; min-width: 0; }
+.pdf-capture .pr-cap { font-size: 11px; color: #666; text-align: center; margin-top: 4px; }
+.pdf-capture table.pr-spec { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pdf-capture table.pr-spec th, .pdf-capture table.pr-spec td { padding: 4px 6px; text-align: center; border: 1px solid #DDD; }
+.pdf-capture table.pr-spec th { background: #F7F4EE; font-weight: 700; }
+.pdf-capture .pr-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #CCC;
+  font-size: 11px; color: #888; text-align: center; }
+
+
+  .badge-row { display: flex; gap: 6px; margin-top: 2px; }
+  .badge { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 6px; text-align: center; }
+  .badge .bl { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .badge .bv { font-size: 16px; font-weight: 800; color: var(--sss-red); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+<header>
+  <img class="logo" src="data:image/png;base64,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" alt="SSS">
+  <div class="title-block">
+    <h1 data-i18n="title">Attenuazione</h1>
+    <div class="subtitle" data-i18n="subtitle">Livello sonoro con la distanza</div>
+  </div>
+  <button class="help-btn" id="help-btn" aria-label="formule">i</button>
+  <div class="lang">
+    <button id="lang-it" class="active">IT</button>
+    <button id="lang-en">EN</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="info-banner">
+    <b data-i18n="intro_t">Il suono si attenua allontanandosi.</b>
+    <span data-i18n="intro_b"> Da una sorgente puntiforme si perdono 6 dB ogni volta che si raddoppia la distanza; da una sorgente lineare (strada, ferrovia) solo 3 dB. Scegli il tipo e leggi il livello a distanza.</span>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="srctype">Tipo di sorgente</h2>
+    <div class="pill-row">
+      <button class="pill active" data-src="point" data-i18n="s_point">Puntiforme</button>
+      <button class="pill" data-src="line" data-i18n="s_line">Lineare</button>
+    </div>
+    <div class="info-banner hidden" id="src-note" style="margin:10px 0 0;"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="data">Dati</h2>
+    <div class="pill-row" style="margin-bottom:10px;">
+      <button class="pill active" data-in="known" data-i18n="i_known">Livello noto a r&#8320;</button>
+      <button class="pill" data-in="lw" data-i18n="i_lw">Da potenza Lw</button>
+    </div>
+
+    <div id="block-known" class="input-group">
+      <div class="input-row">
+        <div class="field">
+          <label data-i18n="lp0">Livello noto Lp&#8320;</label>
+          <div class="stepper">
+            <button onclick="step('Lp0',-1)">&minus;</button>
+            <input type="number" id="Lp0" value="80" step="1" inputmode="decimal">
+            <span class="unit-suffix">dB</span><button onclick="step('Lp0',1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="r0">alla distanza r&#8320;</label>
+          <div class="stepper">
+            <button onclick="step('r0',-1)">&minus;</button>
+            <input type="number" id="r0" value="10" min="0.1" step="1" inputmode="decimal">
+            <span class="unit-suffix">m</span><button onclick="step('r0',1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="block-lw" class="input-group hidden">
+      <div class="field">
+        <label data-i18n="lw">Potenza sonora Lw</label>
+        <div class="stepper">
+          <button onclick="step('Lw',-1)">&minus;</button>
+          <input type="number" id="Lw" value="100" step="1" inputmode="decimal">
+          <span class="unit-suffix">dB</span><button onclick="step('Lw',1)">+</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label data-i18n="dir">Direttivit&agrave;</label>
+        <div class="pill-row">
+          <button class="pill active" data-q="1" data-i18n="d_free">Libero</button>
+          <button class="pill" data-q="2" data-i18n="d_half">Suolo</button>
+          <button class="pill" data-q="4" data-i18n="d_edge">Spigolo</button>
+          <button class="pill" data-q="8" data-i18n="d_corner">Angolo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:10px;">
+      <label data-i18n="rt">Distanza di calcolo r</label>
+      <div class="stepper">
+        <button onclick="step('r',-1)">&minus;</button>
+        <input type="number" id="r" value="50" min="0.1" step="1" inputmode="decimal">
+        <span class="unit-suffix">m</span><button onclick="step('r',1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="headline">
+    <div class="big" id="res-big">&ndash;</div>
+    <div class="desc" id="res-desc"></div>
+  </div>
+
+  <div class="badge-row">
+    <div class="badge"><div class="bl" data-i18n="b_double">Per raddoppio</div><div class="bv" id="b-double">&ndash;</div></div>
+    <div class="badge"><div class="bl" data-i18n="b_att">Attenuazione</div><div class="bv" id="b-att">&ndash;</div></div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <h2 data-i18n="curve">Livello vs distanza</h2>
+    <svg class="chart" id="chart" viewBox="0 0 340 190" preserveAspectRatio="none"></svg>
+    <div class="chart-note" data-i18n="curve_note">Divergenza geometrica del campo sonoro. Non comprende l'assorbimento dell'aria, rilevante alle alte frequenze e alle lunghe distanze.</div>
+  </div>
+
+  <div class="card">
+    <details class="adv" open>
+      <summary data-i18n="freq" style="font-size:15px;letter-spacing:0.3px;">Analisi in frequenza</summary>
+      <div class="adv-body">
+        <div class="info-banner" style="margin-bottom:10px;"><span data-i18n="freq_note"></span></div>
+        <div class="field" style="margin-bottom:10px;">
+          <label data-i18n="bands">Bande</label>
+          <div class="pill-row">
+            <button class="pill active" data-band="oct" data-i18n="oct">Ottave</button>
+            <button class="pill" data-band="third" data-i18n="third">Terzi</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label data-i18n="srcspec">Spettro sorgente</label>
+          <div class="pill-row">
+            <button class="pill" data-spec="white" data-i18n="sp_white">Bianco</button>
+            <button class="pill" data-spec="pink" data-i18n="sp_pink">Rosa</button>
+            <button class="pill active" data-spec="traffic" data-i18n="traffic">Traffico</button>
+            <button class="pill" data-spec="voice" data-i18n="sp_voice">Voce</button>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label data-i18n="temp">Temperatura</label>
+            <div class="stepper"><button onclick="step('Tc',-1)">&minus;</button>
+              <input type="number" id="Tc" value="20" min="-20" max="50" step="1" inputmode="numeric"><span class="unit-suffix">&deg;C</span><button onclick="step('Tc',1)">+</button></div></div>
+          <div class="field"><label data-i18n="rh">Umidit&agrave; rel.</label>
+            <div class="stepper"><button onclick="step('RH',-5)">&minus;</button>
+              <input type="number" id="RH" value="50" min="1" max="100" step="5" inputmode="numeric"><span class="unit-suffix">%</span><button onclick="step('RH',5)">+</button></div></div>
+        </div>
+        <table class="spec" id="freq-table"></table>
+        <div class="spec-tot">
+          <div class="stat"><span class="lbl" data-i18n="lp_r">Lp(r) lineare</span><span class="val" id="freq-lin">&ndash;</span></div>
+          <div class="stat"><span class="lbl" data-i18n="lpa_r">Lp(r) in dB(A)</span><span class="val" id="freq-dba">&ndash;</span></div>
+          <div class="stat"><span class="lbl">LCeq</span><span class="val" id="freq-lc">&ndash;</span></div>
+          <div class="stat"><span class="lbl">NR</span><span class="val" id="freq-nr">&ndash;</span></div>
+          <div class="stat"><span class="lbl">NC</span><span class="val" id="freq-nc">&ndash;</span></div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label data-i18n="recv_t">Spettro al ricevitore e curve NR / NC</label>
+          <div class="pill-row" style="margin:6px 0 8px;">
+            <button class="pill active" data-recv="none" data-i18n="sp_none">Nessuna</button>
+            <button class="pill" data-recv="NR">NR</button>
+            <button class="pill" data-recv="NC">NC</button>
+          </div>
+          <svg id="recv-chart" viewBox="0 0 340 210" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;"></svg>
+          <div class="chart-note" id="recv-note"></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="btn-copy" data-i18n="copy">Copia</button>
+    <button class="btn primary" id="btn-print" data-i18n="print">Scarica PDF</button>
+  </div>
+
+</main>
+
+<footer>
+  <img src="data:image/png;base64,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" alt="Studio Sound Service">
+  <div class="small">
+    <span data-i18n="foot1">Calcolo orientativo</span> &middot; v1.4<br>
+    <span data-i18n="foot2"></span>
+  </div>
+  <div class="cta" data-i18n-html="cta"></div>
+</footer>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><h3 data-i18n="doc_title">Metodo e formule</h3><button id="modal-x" aria-label="chiudi">&times;</button></div>
+    <div class="modal-body" data-i18n-html="doc"></div>
+  </div>
+</div>
+
+<div class="print-only" id="print-block"></div>
+
+<script>
+const SPEC_DATA = {"OCT":[16,31.5,63,125,250,500,1000,2000,4000,8000,16000],"THIRD":[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000],"A_oct":[-56.7,-39.4,-26.2,-16.1,-8.6,-3.2,0,1.2,1,-1.1,-6.6],"A_third":[-50.4,-44.7,-39.4,-34.6,-30.2,-26.2,-22.5,-19.1,-16.1,-13.4,-10.9,-8.6,-6.6,-4.8,-3.2,-1.9,-0.8,0,0.6,1,1.2,1.3,1.2,1,0.5,-0.1,-1.1,-2.5,-4.3,-6.6,-9.3],"C_oct":[-8.5,-3.0,-0.8,-0.2,0.0,0.0,0.0,-0.2,-0.8,-3.0,-8.5],"C_third":[-6.2,-4.4,-3.0,-2.0,-1.3,-0.8,-0.5,-0.3,-0.2,-0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1,-0.2,-0.3,-0.5,-0.8,-1.3,-2.0,-3.0,-4.4,-6.2,-8.5,-11.2],"NR_third":{"0":[65.7,57.7,49.4,43.0,37.0,31.1,26.0,21.5,17.0,13.5,10.0,7.0,4.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null],"5":[69.3,61.4,53.2,47.0,41.0,35.0,30.0,26.0,21.3,17.6,15.0,12.2,9.2,7.3,4.8,3.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null],"10":[72.7,65.0,57.0,50.0,44.3,39.0,34.2,30.0,26.5,23.0,19.5,17.0,14.0,12.0,9.5,8.0,6.5,5.0,4.0,3.0,2.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null],"15":[75.7,68.0,60.0,53.5,48.0,42.5,38.0,34.0,30.0,27.1,24.0,21.4,18.8,17.0,14.9,13.0,11.6,10.0,9.0,8.0,7.2,6.1,5.1,4.5,3.7,3.2,2.8,2.7,2.7,2.7,null],"20":[79.2,71.5,63.5,57.1,51.7,46.5,42.0,38.0,34.8,32.0,29.0,26.4,24.0,22.0,19.7,18.0,16.2,15.0,13.7,12.8,11.8,11.1,10.1,9.5,8.7,8.2,7.8,7.7,7.7,7.7,null],"25":[82.7,75.0,67.0,61.0,56.0,51.0,47.0,43.0,39.0,36.3,34.0,31.5,29.0,27.0,24.8,23.0,21.5,20.0,18.8,17.6,17.2,16.22,15.0,14.5,13.8,13.0,12.5,12.0,11.5,11.5,null],"30":[84.4,77.8,71.0,64.5,59.0,55.0,50.7,47.0,43.0,40.4,38.0,35.6,33.3,31.1,29.2,27.5,26.2,25.0,24.0,23.0,22.5,21.8,20.7,20.0,19.0,18.0,17.4,17.0,16.5,16.2,null],"35":[87.2,80.8,74.2,68.0,62.3,58.6,54.5,51.0,47.5,45.0,42.5,40.0,38.0,36.5,34.9,33.0,31.4,30.3,29.0,28.0,27.0,26.0,25.0,24.0,23.2,22.8,21.7,21.4,21.0,21.0,null],"40":[91.1,84.3,77.3,71.2,66.0,61.4,58.0,54.7,52.0,49.7,47.2,45.0,42.7,41.0,39.0,37.8,36.5,35.0,34.0,33.0,32.5,31.5,30.7,30.0,29.5,29.0,28.5,27.9,27.5,27.5,null],"45":[94.7,87.5,80.0,75.0,70.2,65.6,62.0,59.2,56.0,54.0,51.8,49.3,47.5,45.7,44.0,42.7,41.6,40.0,39.2,38.0,37.5,36.7,36.0,35.3,34.8,34.0,33.6,33.3,33.0,33.0,null]},"NC_third":{"0":[null,null,46.5,37.9,30.9,25.0,20.1,16.4,13.3,10.6,8.3,6.5,4.5,2.9,1.7,0.7,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,null,null],"5":[null,null,48.5,43.8,39.7,35.7,31.7,28.3,24.9,21.5,18.5,15.8,13.2,10.7,8.7,6.8,5.2,3.8,2.7,1.7,0.9,0.3,0.0,0.0,0.0,0.0,0.0,null,null,null,null],"10":[null,null,51.2,46.8,42.8,39.0,35.2,31.9,28.7,25.3,22.5,19.9,17.3,15.0,13.0,11.2,9.5,8.1,7.0,5.9,5.1,4.4,3.8,3.3,2.9,2.6,2.4,null,null,null,null],"15":[null,null,54.1,49.8,46.1,42.4,38.7,35.5,32.4,29.2,26.5,24.0,21.5,19.2,17.3,15.5,13.8,12.5,11.3,10.2,9.3,8.6,8.0,7.4,7.0,6.7,6.4,null,null,null,null],"20":[null,null,57.1,52.9,49.2,45.6,42.1,39.0,36.0,32.9,30.3,27.9,25.6,23.4,21.5,19.7,18.1,16.8,15.6,14.5,13.7,12.9,12.3,11.8,11.3,11.0,10.7,null,null,null,null],"25":[null,null,null,null,null,49.2,45.7,42.7,39.8,36.8,34.3,32.0,29.7,27.6,25.8,24.1,22.6,21.3,20.2,19.1,18.3,17.6,17.0,16.5,16.1,15.8,15.5,null,null,null,null],"30":[null,null,null,null,null,52.3,49.1,46.2,43.5,40.7,38.3,36.1,34.0,32.0,30.3,28.7,27.3,26.1,25.0,24.0,23.3,22.6,22.0,21.6,21.2,20.9,20.6,null,null,null,null],"35":[null,null,null,null,null,55.4,52.3,49.6,47.1,44.4,42.2,40.2,38.2,36.4,34.8,33.4,32.0,31.0,30.0,29.1,28.4,27.8,27.3,26.9,26.5,26.2,26.0,null,null,null,null],"40":[null,null,null,null,null,58.7,55.8,53.2,50.8,48.3,46.3,44.4,42.6,40.9,39.4,38.1,36.8,35.8,35.0,34.1,33.5,32.9,32.5,32.1,31.8,31.5,31.3,null,null,null,null],"45":[null,null,null,null,null,62.3,59.5,57.1,54.9,52.6,50.7,49.0,47.3,45.7,44.3,43.1,41.9,41.0,40.1,39.4,38.8,38.2,37.8,37.4,37.1,36.9,36.7,null,null,null,null]},"NR_oct_a":[null,55.4,35.5,22.0,12.0,4.8,0.0,-3.5,-6.1,-8.0,null],"NR_oct_b":[null,0.681,0.79,0.87,0.93,0.974,1.0,1.015,1.025,1.03,null],"NC_oct":{"15":[null,null,47,36,29,22,17,14,12,11,null],"20":[null,null,51,40,33,26,22,19,17,16,null],"25":[null,null,54,44,37,31,27,24,22,21,null],"30":[null,null,57,48,41,35,31,29,28,27,null],"35":[null,null,60,52,45,40,36,34,33,32,null],"40":[null,null,64,56,50,45,41,39,38,37,null],"45":[null,null,67,60,54,49,46,44,43,42,null],"50":[null,null,71,64,58,54,51,49,48,47,null],"55":[null,null,74,67,62,58,56,54,53,52,null],"60":[null,null,77,71,67,63,61,59,58,57,null],"65":[null,null,80,75,71,68,66,64,63,62,null],"70":[null,null,83,79,75,72,71,70,69,68,null]}};
+
+// ===== Shared spectrum engine (SSS) =====
+const SPEC = (function(){
+  const D = SPEC_DATA;
+  function bands(mode){ return mode==='third' ? D.THIRD : D.OCT; }
+  function fLabel(f){ return f>=1000 ? (f/1000)+(f%1000?('k'+(f/1000%1*0)):'k') : ''+f; }
+  function flabel(f){ if(f>=1000){ const k=f/1000; return (Number.isInteger(k)?k:k)+'k'; } return ''+f; }
+  function wArr(mode, w){
+    if(w==='A') return mode==='third'?D.A_third:D.A_oct;
+    if(w==='C') return mode==='third'?D.C_third:D.C_oct;
+    return bands(mode).map(()=>0); // Z
+  }
+  function sumdb(L){ let s=0,any=false; for(const x of L){ if(x!==null&&x!==undefined&&isFinite(x)){ s+=Math.pow(10,x/10); any=true; } } return any?10*Math.log10(s):-Infinity; }
+  function weighted(L, mode, w){ const a=wArr(mode,w); return L.map((x,i)=> (x===null||x===undefined)?null : x+(a[i]==null?0:a[i])); }
+  function leq(L, mode){ return { Z:sumdb(L), A:sumdb(weighted(L,mode,'A')), C:sumdb(weighted(L,mode,'C')) }; }
+
+  // ---- linear interpolation helpers over a rating family ----
+  function interpCurve(fam, ratings, rating){
+    // fam: {rating: array}; returns array interpolated at 'rating'.
+    // In range: linear blend between bracketing curves.
+    // Out of range: parallel-shift the boundary curve by a uniform dB offset so the
+    // mask keeps its shape (avoids per-band extrapolation kinks at high ratings).
+    const n = fam[ratings[0]].length, out=new Array(n);
+    if(rating>=ratings[0] && rating<=ratings[ratings.length-1]){
+      let lo=ratings[0], hi=ratings[1];
+      for(let k=0;k<ratings.length-1;k++){ if(rating>=ratings[k]&&rating<=ratings[k+1]){ lo=ratings[k]; hi=ratings[k+1]; break; } }
+      const t=(rating-lo)/(hi-lo);
+      for(let i=0;i<n;i++){ const a=fam[lo][i], b=fam[hi][i]; out[i]=(a==null||b==null)?null : a+(b-a)*t; }
+      return out;
+    }
+    const edge = rating<ratings[0]?0:ratings.length-1;
+    const adj  = rating<ratings[0]?1:ratings.length-2;
+    const rE=ratings[edge], rA=ratings[adj];
+    let sum=0,cnt=0; for(let i=0;i<n;i++){ const a=fam[rE][i],b=fam[rA][i]; if(a!=null&&b!=null){ sum+=(a-b)/(rE-rA); cnt++; } }
+    const slope=cnt?sum/cnt:1, off=slope*(rating-rE);
+    for(let i=0;i<n;i++){ out[i]=fam[rE][i]==null?null:fam[rE][i]+off; }
+    return out;
+  }
+  function ratingFromFamily(fam, ratings, L){
+    // per band, invert family to find rating where curve==L[i]; rating=max
+    let best=-Infinity;
+    for(let i=0;i<L.length;i++){ const x=L[i]; if(x===null||x===undefined||!isFinite(x)) continue;
+      // collect (rating, value) where value!=null
+      const pts=ratings.filter(r=>fam[r][i]!=null).map(r=>[r,fam[r][i]]);
+      if(pts.length<2) continue;
+      // find rating r so that value==x via piecewise linear / extrapolation
+      let r=null;
+      for(let k=0;k<pts.length-1;k++){ const [r0,v0]=pts[k],[r1,v1]=pts[k+1];
+        if((x>=Math.min(v0,v1)&&x<=Math.max(v0,v1))){ r=r0+(r1-r0)*(x-v0)/(v1-v0); break; } }
+      if(r===null){ // extrapolate
+        if(x< pts[0][1]){ const [r0,v0]=pts[0],[r1,v1]=pts[1]; r=r0+(r1-r0)*(x-v0)/(v1-v0); }
+        else { const [r0,v0]=pts[pts.length-2],[r1,v1]=pts[pts.length-1]; r=r0+(r1-r0)*(x-v0)/(v1-v0); }
+      }
+      if(r>best) best=r;
+    }
+    return best;
+  }
+  function nrOctCurve(rating){ return D.OCT.map((f,i)=> D.NR_oct_a[i]==null?null : D.NR_oct_a[i]+D.NR_oct_b[i]*rating ); }
+  function nrOctRating(L){ let best=-Infinity; for(let i=0;i<D.OCT.length;i++){ if(D.NR_oct_a[i]==null) continue; const x=L[i]; if(x==null||!isFinite(x))continue; const r=(x-D.NR_oct_a[i])/D.NR_oct_b[i]; if(r>best)best=r; } return best; }
+
+  function rateNR(L, mode){
+    if(mode==='third'){ const rs=Object.keys(D.NR_third).map(Number).sort((a,b)=>a-b); return ratingFromFamily(D.NR_third, rs, L); }
+    return nrOctRating(L);
+  }
+  function rateNC(L, mode){
+    if(mode==='third'){ const rs=Object.keys(D.NC_third).map(Number).sort((a,b)=>a-b); return ratingFromFamily(D.NC_third, rs, L); }
+    const rs=Object.keys(D.NC_oct).map(Number).sort((a,b)=>a-b); return ratingFromFamily(D.NC_oct, rs, L);
+  }
+  function curve(type, mode, rating){
+    if(type==='NR'&&mode!=='third') return nrOctCurve(rating);
+    const fam = (type==='NR'?(mode==='third'?D.NR_third:null):(mode==='third'?D.NC_third:D.NC_oct));
+    const rs=Object.keys(fam).map(Number).sort((a,b)=>a-b);
+    return interpCurve(fam, rs, rating);
+  }
+  return { bands, flabel, wArr, sumdb, weighted, leq, rateNR, rateNC, curve };
+})();
+
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = (x,d=1) => (isFinite(x) ? x.toFixed(d) : '\u2013');
+let lang='it', srcType='point', inMode='known', env='free';
+let bandMode='oct', specMode='traffic';
+let Qdir=1, recvCurve='none';
+let lwCustom={oct:null, third:null};
+
+const I = {
+  it: {
+    title:"Attenuazione", subtitle:"Livello sonoro con la distanza",
+    intro_t:"Il suono si attenua allontanandosi.",
+    intro_b:" Da una sorgente puntiforme si perdono 6 dB ogni volta che si raddoppia la distanza; da una sorgente lineare (strada, ferrovia) solo 3 dB. Scegli il tipo e leggi il livello a distanza.",
+    srctype:"Tipo di sorgente", s_point:"Puntiforme", s_line:"Lineare", s_plane:"Piana",
+    data:"Dati", i_known:"Livello noto a r\u2080", i_lw:"Da potenza Lw",
+    lp0:"Livello noto Lp\u2080", r0:"alla distanza r\u2080", lw:"Potenza sonora Lw",
+    dir:"Direttivit\u00e0", d_free:"Libero", d_half:"Suolo", d_edge:"Spigolo", d_corner:"Angolo",
+    rt:"Distanza di calcolo r", curve:"Livello vs distanza",
+    curve_note:"Divergenza geometrica del campo sonoro. Non comprende l'assorbimento dell'aria, rilevante alle alte frequenze e alle lunghe distanze.",
+    b_double:"Per raddoppio", b_att:"Attenuazione", copy:"Copia", print:"Scarica PDF",
+    foot1:"Calcolo orientativo", foot2:"Divergenza geometrica \u00b7 sorgente puntiforme / lineare",
+    cta:"SSS progetta il controllo del rumore ambientale. &mdash; <a href=\"https://www.studiosoundservice.com\">studiosoundservice.com</a>",
+    desc_known:(lp,r)=>`Livello stimato di <b>${lp} dB</b> a ${r} m dalla sorgente.`,
+    desc_lw:(lp,r)=>`Livello stimato di <b>${lp} dB</b> a ${r} m, da una potenza sonora data.`,
+    plane_note:"Sorgente piana: in campo vicino il livello \u00e8 ~costante. Idealizzazione valida vicino alla superficie; lontano torna a comportarsi come puntiforme.",
+    lw_note:"La potenza Lw definisce in modo pulito solo la sorgente puntiforme: il tipo \u00e8 impostato su Puntiforme.",
+    cp_title:"Attenuazione con la distanza", at:"a", from:"da", level:"Livello",
+    freq:"Analisi in frequenza",
+    freq_note:"Lo spettro sorgente attraversa l'aria: la divergenza geometrica \u00e8 uguale a tutte le frequenze, ma l'assorbimento dell'aria cresce con la frequenza e \u201cinclina\u201d lo spettro al ricevitore.",
+    bands:"Bande", oct:"Ottave", third:"Terzi", srcspec:"Spettro sorgente",
+    sp_white:"Bianco", sp_pink:"Rosa", traffic:"Traffico", sp_voice:"Voce", sp_none:"Nessuna", temp:"Temperatura", rh:"Umidit\u00e0 rel.",
+    recv_t:"Spettro al ricevitore e curve NR / NC", recv_note:"Barre = spettro a distanza r; curva rossa = mascherina NR/NC.",
+    th_f:"Hz", th_src:"Sorgente", th_air:"Aria", th_lp:"Lp(r)", lp_r:"Lp(r) lineare", lpa_r:"Lp(r) in dB(A)",
+    doc_title:"Metodo e formule",
+    doc:"<h4>Divergenza geometrica</h4><p>Allontanandosi da una sorgente l'energia si distribuisce su una superficie crescente e il livello cala. La pendenza dipende dalla forma della sorgente.</p><div class='eq'>Puntiforme: Lp(r) = Lp(r\u2080) \u2212 20\u00b7log\u2081\u2080(r/r\u2080)</div><div class='where'>\u22126 dB per ogni raddoppio di distanza (campo sferico).</div><div class='eq'>Lineare: Lp(r) = Lp(r\u2080) \u2212 10\u00b7log\u2081\u2080(r/r\u2080)</div><div class='where'>\u22123 dB per raddoppio (campo cilindrico: strada, ferrovia). La sorgente piana, in campo vicino, d\u00e0 livello quasi costante.</div><h4>Da potenza sonora</h4><div class='eq'>Lp = Lw \u2212 20\u00b7log\u2081\u2080(r) \u2212 11 + D</div><div class='where'>\u221211 dB = 10\u00b7log\u2081\u2080(4\u03c0), campo libero. Il termine di direttivit\u00e0 \u00e8 +DI con DI = 10\u00b7log\u2081\u2080(Q): Q = 1 (libero), 2 (suolo, +3 dB), 4 (spigolo, +6 dB), 8 (angolo, +9 dB). La sezione \u201cAnalisi in frequenza\u201d ricava lo spettro al ricevitore con Leq/LAeq/LCeq e gli indici NR/NC.</div><h4>Assorbimento dell'aria</h4><p>Oltre alla divergenza, l'aria assorbe energia in misura crescente con la frequenza: le alte frequenze calano molto pi\u00f9 in fretta con la distanza.</p><div class='eq'>A_aria = \u03b1(f, T, UR) \u00b7 d</div><div class='where'>\u03b1 in dB/m secondo ISO 9613-1, funzione di frequenza, temperatura e umidit\u00e0 relativa. La sezione \u201cAnalisi in frequenza\u201d ricava lo spettro al ricevitore e il livello globale in dB(A).</div><h4>Limiti</h4><p>Campo libero, senza ostacoli, effetti del terreno o gradienti meteo. Per la propagazione esterna completa si veda la ISO 9613-2.</p><div class='ref'>Rif.: ISO 9613-1 (assorbimento atmosferico) \u00b7 ISO 9613-2 (attenuazione in propagazione esterna).</div>"
+  },
+  en: {
+    title:"Attenuation", subtitle:"Sound level vs distance",
+    intro_t:"Sound fades as you move away.",
+    intro_b:" From a point source you lose 6 dB each time the distance doubles; from a line source (road, railway) only 3 dB. Pick the type and read the level at distance.",
+    srctype:"Source type", s_point:"Point", s_line:"Line", s_plane:"Plane",
+    data:"Data", i_known:"Known level at r\u2080", i_lw:"From power Lw",
+    lp0:"Known level Lp\u2080", r0:"at distance r\u2080", lw:"Sound power Lw",
+    dir:"Directivity", d_free:"Free", d_half:"Ground", d_edge:"Edge", d_corner:"Corner",
+    rt:"Calculation distance r", curve:"Level vs distance",
+    curve_note:"Geometric spreading of the sound field. It excludes air absorption, relevant at high frequencies and long distances.",
+    b_double:"Per doubling", b_att:"Attenuation", copy:"Copy", print:"Save PDF",
+    foot1:"Indicative calculation", foot2:"Geometric spreading \u00b7 point / line source",
+    cta:"SSS designs environmental noise control. &mdash; <a href=\"https://www.studiosoundservice.com\">studiosoundservice.com</a>",
+    desc_known:(lp,r)=>`Estimated level of <b>${lp} dB</b> at ${r} m from the source.`,
+    desc_lw:(lp,r)=>`Estimated level of <b>${lp} dB</b> at ${r} m, from a given sound power.`,
+    plane_note:"Plane source: in the near field the level is ~constant. Idealization valid close to the surface; far away it behaves as a point source again.",
+    lw_note:"Sound power Lw cleanly defines only a point source: the type is set to Point.",
+    cp_title:"Distance attenuation", at:"at", from:"from", level:"Level",
+    freq:"Frequency analysis",
+    freq_note:"The source spectrum travels through air: geometric spreading is the same at all frequencies, but air absorption grows with frequency and \u201ctilts\u201d the spectrum at the receiver.",
+    bands:"Bands", oct:"Octaves", third:"Thirds", srcspec:"Source spectrum",
+    sp_white:"White", sp_pink:"Pink", traffic:"Traffic", sp_voice:"Voice", sp_none:"None", temp:"Temperature", rh:"Rel. humidity",
+    recv_t:"Spectrum at receiver and NR / NC curves", recv_note:"Bars = spectrum at distance r; red curve = NR/NC mask.",
+    th_f:"Hz", th_src:"Source", th_air:"Air", th_lp:"Lp(r)", lp_r:"Lp(r) linear", lpa_r:"Lp(r) in dB(A)",
+    doc_title:"Method & formulas",
+    doc:"<h4>Geometric spreading</h4><p>Moving away from a source, energy spreads over a growing surface and the level drops. The slope depends on the source shape.</p><div class='eq'>Point: Lp(r) = Lp(r\u2080) \u2212 20\u00b7log\u2081\u2080(r/r\u2080)</div><div class='where'>\u22126 dB per doubling of distance (spherical field).</div><div class='eq'>Line: Lp(r) = Lp(r\u2080) \u2212 10\u00b7log\u2081\u2080(r/r\u2080)</div><div class='where'>\u22123 dB per doubling (cylindrical field: road, railway). A plane source in the near field gives a nearly constant level.</div><h4>From sound power</h4><div class='eq'>Lp = Lw \u2212 20\u00b7log\u2081\u2080(r) \u2212 11 + D</div><div class='where'>\u221211 dB = 10\u00b7log\u2081\u2080(4\u03c0), free field. The directivity term is +DI with DI = 10\u00b7log\u2081\u2080(Q): Q = 1 (free), 2 (ground, +3 dB), 4 (edge, +6 dB), 8 (corner, +9 dB). The \u201cFrequency analysis\u201d section derives the receiver spectrum with Leq/LAeq/LCeq and the NR/NC ratings.</div><h4>Air absorption</h4><p>Besides spreading, air absorbs energy increasingly with frequency: high frequencies fall much faster with distance.</p><div class='eq'>A_air = \u03b1(f, T, RH) \u00b7 d</div><div class='where'>\u03b1 in dB/m per ISO 9613-1, a function of frequency, temperature and relative humidity. The \u201cFrequency analysis\u201d section derives the spectrum at the receiver and the overall dB(A) level.</div><h4>Limits</h4><p>Free field, no obstacles, ground effects or meteo gradients. For full outdoor propagation see ISO 9613-2.</p><div class='ref'>Ref.: ISO 9613-1 (atmospheric absorption) \u00b7 ISO 9613-2 (outdoor propagation attenuation).</div>"
+  }
+};
+const t = k => I[lang][k];
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n'); if(I[lang][k]!==undefined) el.textContent=I[lang][k];});
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{const k=el.getAttribute('data-i18n-html'); if(I[lang][k]!==undefined) el.innerHTML=I[lang][k];});
+  compute();
+  buildFreqTable();
+}
+
+function colors(){
+  const cs=getComputedStyle(document.documentElement); const g=n=>cs.getPropertyValue(n).trim();
+  return {red:g('--sss-red'), accent:g('--sss-accent-mid'), text:g('--text'), muted:g('--text-muted'), border:g('--border-strong'), sky:g('--sky')};
+}
+
+// slope exponent: point=2 (-6/double), line=1 (-3/double), plane=0
+function kExp(){ return srcType==='point'?2 : srcType==='line'?1 : 0; }
+
+function lpAt(r){
+  const k = kExp();
+  if (inMode==='lw'){
+    const Lw = parseFloat($('Lw').value)||0;
+    return Lw - 20*Math.log10(Math.max(0.01,r)) - 11 + (env==='hemi'?3:0);
+  } else {
+    const Lp0 = parseFloat($('Lp0').value)||0;
+    const r0 = Math.max(0.01, parseFloat($('r0').value)||1);
+    return Lp0 - 10*k*Math.log10(Math.max(0.01,r)/r0);
+  }
+}
+
+function drawChart(){
+  const c = colors();
+  const W=340,H=190,ML=32,MR=12,MT=14,MB=26;
+  const r = Math.max(0.1, parseFloat($('r').value)||1);
+  const r0 = Math.max(0.1, parseFloat($('r0').value)||1);
+  const ref = inMode==='lw' ? r : r0;
+  const rmin = Math.max(0.25, Math.min(ref,r)/2);
+  const rmax = Math.max(ref,r)*2;
+  const lx = v=>Math.log10(v);
+  const xS = v => ML + (lx(v)-lx(rmin))/(lx(rmax)-lx(rmin))*(W-ML-MR);
+  let lpMin=Infinity, lpMax=-Infinity;
+  for (let rr=rmin; rr<=rmax*1.001; rr*=1.05){ const v=lpAt(rr); lpMin=Math.min(lpMin,v); lpMax=Math.max(lpMax,v); }
+  const pad=4; let ymin=Math.floor((lpMin-pad)/5)*5, ymax=Math.ceil((lpMax+pad)/5)*5;
+  if (ymax-ymin<10) ymax=ymin+10;
+  const yS = v => (H-MB) - (v-ymin)/(ymax-ymin)*(H-MT-MB);
+  let s='';
+  for (let yv=ymin; yv<=ymax; yv+=Math.max(5,Math.round((ymax-ymin)/5/5)*5)){
+    const y=yS(yv);
+    s+='<line x1="'+ML+'" y1="'+y.toFixed(1)+'" x2="'+(W-MR)+'" y2="'+y.toFixed(1)+'" stroke="'+c.border+'" stroke-width="0.5" opacity="0.5"/>';
+    s+='<text x="'+(ML-4)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="'+c.muted+'">'+yv+'</text>';
+  }
+  s+='<text x="10" y="'+(MT+6)+'" font-size="9" fill="'+c.muted+'" transform="rotate(-90 10 '+(MT+6)+')" text-anchor="end">dB</text>';
+  // x ticks (nice distances)
+  const ticks=[]; for(let p=-1;p<=4;p++){ [1,2,5].forEach(m=>{const d=m*Math.pow(10,p); if(d>=rmin&&d<=rmax) ticks.push(d);}); }
+  ticks.forEach(d=>{ const x=xS(d); s+='<line x1="'+x.toFixed(1)+'" y1="'+MT+'" x2="'+x.toFixed(1)+'" y2="'+(H-MB)+'" stroke="'+c.border+'" stroke-width="0.5" opacity="0.35"/>';
+    s+='<text x="'+x.toFixed(1)+'" y="'+(H-MB+11)+'" text-anchor="middle" font-size="9" fill="'+c.muted+'">'+(d<1?d:Math.round(d))+'</text>'; });
+  s+='<text x="'+(W/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="9" fill="'+c.muted+'">m</text>';
+  // curve
+  let path=''; let first=true;
+  for (let rr=rmin; rr<=rmax*1.001; rr*=1.03){ const x=xS(rr),y=yS(lpAt(rr)); path+=(first?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' '; first=false; }
+  s+='<path d="'+path+'" fill="none" stroke="'+c.red+'" stroke-width="2.2"/>';
+  // reference marker (known mode)
+  if (inMode==='known'){ const x=xS(r0),y=yS(lpAt(r0));
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+MT+'" x2="'+x.toFixed(1)+'" y2="'+(H-MB)+'" stroke="'+c.muted+'" stroke-width="1" stroke-dasharray="2,2"/>';
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+c.muted+'"/>';
+    s+='<text x="'+(x+3).toFixed(1)+'" y="'+(MT+9)+'" font-size="9" fill="'+c.muted+'">r\u2080</text>'; }
+  // target marker
+  const xt=xS(r), yt=yS(lpAt(r));
+  s+='<circle cx="'+xt.toFixed(1)+'" cy="'+yt.toFixed(1)+'" r="4.5" fill="'+c.sky+'"/>';
+  s+='<text x="'+xt.toFixed(1)+'" y="'+(yt-7).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+c.sky+'">'+fmt(lpAt(r),1)+'</text>';
+  $('chart').innerHTML = s;
+}
+
+// ---- frequency analysis: air absorption (ISO 9613-1) ----
+function airAlpha(f,Tc,hr){
+  const T=Tc+273.15, T0=293.15;
+  const psat=Math.pow(10, -6.8346*Math.pow(273.16/T,1.261)+4.6151);
+  const h=hr*psat;
+  const frO=24+4.04e4*h*(0.02+h)/(0.391+h);
+  const frN=Math.pow(T/T0,-0.5)*(9+280*h*Math.exp(-4.170*(Math.pow(T/T0,-1/3)-1)));
+  const f2=f*f;
+  return 8.686*f2*( 1.84e-11*Math.sqrt(T/T0)
+    + Math.pow(T/T0,-2.5)*( 0.01275*Math.exp(-2239.1/T)/(frO+f2/frO)
+      + 0.1068*Math.exp(-3352.0/T)/(frN+f2/frN) ) );
+}
+function presetLevel(name,f){
+  if(name==='pink') return 70;
+  if(name==='white') return 70+10*Math.log10(f/1000);
+  const A = name==='traffic'
+    ? [[31.5,74],[63,78],[125,80],[250,82],[500,84],[1000,82],[2000,78],[4000,72],[8000,66],[16000,60]]
+    : [[63,38],[125,48],[250,56],[500,62],[1000,60],[2000,56],[4000,50],[8000,42],[16000,34]];
+  const lf=Math.log10(f);
+  if(lf<=Math.log10(A[0][0])) return A[0][1];
+  if(lf>=Math.log10(A[A.length-1][0])) return A[A.length-1][1];
+  for(let i=0;i<A.length-1;i++){ const l0=Math.log10(A[i][0]),l1=Math.log10(A[i+1][0]);
+    if(lf>=l0&&lf<=l1) return A[i][1]+(A[i+1][1]-A[i][1])*(lf-l0)/(l1-l0); }
+  return 70;
+}
+function freqBands(){ return SPEC.bands(bandMode); }
+function srcSpectrum(){
+  if(specMode==='custom'){ if(!lwCustom[bandMode]) lwCustom[bandMode]=SPEC.bands(bandMode).map(f=>Math.round(presetLevel('traffic',f))); return lwCustom[bandMode]; }
+  return SPEC.bands(bandMode).map(f=>Math.round(presetLevel(specMode,f)));
+}
+function syncSpecPills(){ document.querySelectorAll('.pill[data-spec]').forEach(x=>x.classList.toggle('active', x.dataset.spec===specMode)); }
+function geomAttBand(r,r0){
+  const k=kExp();
+  if (inMode==='lw'){ return 20*Math.log10(Math.max(0.01,r)) + 11 - 10*Math.log10(Qdir); }
+  return 10*k*Math.log10(Math.max(0.01,r)/Math.max(0.01,r0));
+}
+function buildFreqTable(){
+  const F=freqBands(), SRC=srcSpectrum();
+  let rows='<thead><tr><th>'+t('th_f')+'</th><th>'+t('th_src')+'</th><th>'+t('th_air')+'</th><th>'+t('th_lp')+'</th><th>A</th></tr></thead><tbody>';
+  F.forEach((f,i)=>{ const lbl = f>=1000?(f/1000)+'k':f;
+    rows+='<tr><td class="freq">'+lbl+'</td>'
+      +'<td><input class="lw" type="number" inputmode="decimal" data-i="'+i+'" value="'+SRC[i]+'"></td>'
+      +'<td class="att" id="air-cell-'+i+'">\u2013</td><td id="lp-cell-'+i+'">\u2013</td><td class="att" id="lpa-cell-'+i+'">\u2013</td></tr>';
+  });
+  rows+='</tbody>';
+  $('freq-table').innerHTML=rows;
+  $('freq-table').querySelectorAll('input.lw').forEach(inp=>inp.addEventListener('input',()=>{
+    const i=+inp.dataset.i, v=parseFloat(inp.value)||0;
+    if(specMode!=='custom'){ lwCustom[bandMode]=srcSpectrum().slice(); specMode='custom'; syncSpecPills(); }
+    lwCustom[bandMode][i]=v; updateFreqValues(); }));
+  updateFreqValues();
+}
+function updateFreqValues(){
+  if (!$('freq-table') || !$('freq-table').querySelector('tbody')) return;
+  const F=freqBands(), SRC=srcSpectrum(), AW=SPEC.wArr(bandMode,'A');
+  const r=Math.max(0.1,parseFloat($('r').value)||1), r0=Math.max(0.1,parseFloat($('r0').value)||1);
+  const Tc=parseFloat($('Tc').value)||20, hr=Math.max(1,Math.min(100,parseFloat($('RH').value)||50));
+  const dist = inMode==='lw' ? r : Math.max(0, r-r0);
+  const Ageo = geomAttBand(r,r0);
+  let lp=[];
+  F.forEach((f,i)=>{
+    const Aair=airAlpha(f,Tc,hr)*dist;
+    const v=SRC[i]-Ageo-Aair; lp.push(v);
+    const ac=$('air-cell-'+i), lc=$('lp-cell-'+i), la=$('lpa-cell-'+i);
+    if(ac) ac.textContent=fmt(Aair,1);
+    if(lc) lc.textContent=fmt(v,1);
+    if(la) la.textContent=fmt(v+(AW[i]||0),1);
+  });
+  const lq=SPEC.leq(lp,bandMode);
+  const nr=SPEC.rateNR(lp,bandMode), nc=SPEC.rateNC(lp,bandMode);
+  $('freq-lin').textContent=fmt(lq.Z,1)+' dB';
+  $('freq-dba').textContent=fmt(lq.A,1)+' dB(A)';
+  if($('freq-lc')) $('freq-lc').textContent=fmt(lq.C,1)+' dB(C)';
+  if($('freq-nr')) $('freq-nr').textContent=isFinite(nr)?Math.round(nr):'\u2013';
+  if($('freq-nc')) $('freq-nc').textContent=isFinite(nc)?Math.round(nc):'\u2013';
+  barChartNRNC(lp, bandMode, recvCurve, 'recv-chart');
+  if($('recv-note')) $('recv-note').textContent=t('recv_note');
+}
+function barChartNRNC(L, band, curve, chartId){
+  const el=$(chartId); if(!el) return;
+  const c=colors(), bands=SPEC.bands(band), n=bands.length;
+  const W=340,H=210,ML=30,MR=10,MT=14,MB=26;
+  let allv=L.slice(), curveArr=null, rating=null;
+  if(curve!=='none'){ rating=(curve==='NR'?SPEC.rateNR(L,band):SPEC.rateNC(L,band));
+    if(isFinite(rating)){ curveArr=SPEC.curve(curve,band,rating); allv=allv.concat(curveArr.filter(v=>v!=null)); } }
+  allv=allv.filter(isFinite);
+  let lo=Math.floor((Math.min.apply(null,allv)-5)/10)*10, hi=Math.ceil((Math.max.apply(null,allv)+5)/10)*10;
+  if(hi-lo<20) hi=lo+20;
+  const xband=i=> ML+(i+0.5)/n*(W-ML-MR), bw=(W-ML-MR)/n*0.7, yS=v=>(H-MB)-(v-lo)/(hi-lo)*(H-MT-MB);
+  let s='';
+  for(let yv=lo;yv<=hi;yv+=10){ const y=yS(yv);
+    s+='<line x1="'+ML+'" y1="'+y.toFixed(1)+'" x2="'+(W-MR)+'" y2="'+y.toFixed(1)+'" stroke="'+c.border+'" stroke-width="0.5" opacity="0.5"/>';
+    s+='<text x="'+(ML-4)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="'+c.muted+'">'+yv+'</text>'; }
+  s+='<text x="9" y="'+(MT+6)+'" font-size="8.5" fill="'+c.muted+'" transform="rotate(-90 9 '+(MT+6)+')" text-anchor="end">dB</text>';
+  bands.forEach((f,i)=>{ const x=xband(i), y=yS(L[i]);
+    s+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,(H-MB)-y).toFixed(1)+'" rx="1.5" fill="'+c.accent+'" opacity="0.85"/>'; });
+  bands.forEach((f,i)=>{ if(band==='third' && !(f===25||f===63||f===125||f===250||f===500||f===1000||f===2000||f===4000||f===8000||f===16000)) return;
+    const lbl=f>=1000?(f/1000)+'k':f; s+='<text x="'+xband(i).toFixed(1)+'" y="'+(H-MB+11)+'" text-anchor="middle" font-size="8" fill="'+c.muted+'">'+lbl+'</text>'; });
+  s+='<text x="'+(W-MR)+'" y="'+(H-2)+'" text-anchor="end" font-size="8.5" fill="'+c.muted+'">Hz</text>';
+  if(curveArr){ let p='',first=true;
+    bands.forEach((f,i)=>{ if(curveArr[i]==null)return; const x=xband(i),y=yS(curveArr[i]); p+=(first?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' '; first=false; });
+    s+='<path d="'+p+'" fill="none" stroke="'+c.red+'" stroke-width="2" stroke-dasharray="4,3"/>';
+    s+='<text x="'+(ML+4)+'" y="'+(MT+8)+'" font-size="10" font-weight="700" fill="'+c.red+'">'+curve+' '+Math.round(rating)+'</text>'; }
+  el.setAttribute('viewBox','0 0 '+W+' '+H); el.innerHTML=s;
+}
+
+function compute(){
+  const r = Math.max(0.1, parseFloat($('r').value)||1);
+  const lp = lpAt(r);
+  $('res-big').innerHTML = fmt(lp,1)+' <small>dB</small>';
+  $('res-desc').innerHTML = (inMode==='lw') ? t('desc_lw')(fmt(lp,1),fmt(r,0)) : t('desc_known')(fmt(lp,1),fmt(r,0));
+  const dbl = srcType==='point'?'\u22126 dB' : srcType==='line'?'\u22123 dB' : '~0 dB';
+  $('b-double').textContent = dbl;
+  if (inMode==='known'){ const r0=Math.max(0.1,parseFloat($('r0').value)||1); $('b-att').textContent = fmt(lpAt(r0)-lp,1)+' dB'; }
+  else { $('b-att').textContent = '\u2013'; }
+  // notes
+  const note = $('src-note');
+  if (inMode==='lw'){ note.classList.remove('hidden'); note.textContent = t('lw_note'); }
+  else if (srcType==='plane'){ note.classList.remove('hidden'); note.textContent = t('plane_note'); }
+  else { note.classList.add('hidden'); }
+  drawChart();
+  updateFreqValues();
+}
+
+function step(id,d){
+  const el=$(id); let v=(parseFloat(el.value)||0)+d;
+  const mn=el.min!==''?parseFloat(el.min):-Infinity; v=Math.max(mn, Math.round(v*100)/100);
+  el.value=v; compute();
+}
+['Lp0','r0','Lw','r','Tc','RH'].forEach(id=>$(id).addEventListener('input',compute));
+
+document.querySelectorAll('.pill[data-band]').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.pill[data-band]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); bandMode=p.dataset.band; buildFreqTable();
+}));
+document.querySelectorAll('.pill[data-spec]').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.pill[data-spec]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); specMode=p.dataset.spec; buildFreqTable();
+}));
+
+document.querySelectorAll('.pill[data-src]').forEach(p=>p.addEventListener('click',()=>{
+  if (inMode==='lw') return; // locked to point in Lw mode
+  document.querySelectorAll('.pill[data-src]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); srcType=p.dataset.src; compute();
+}));
+document.querySelectorAll('.pill[data-in]').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.pill[data-in]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); inMode=p.dataset.in;
+  $('block-known').classList.toggle('hidden', inMode!=='known');
+  $('block-lw').classList.toggle('hidden', inMode!=='lw');
+  if (inMode==='lw'){ srcType='point';
+    document.querySelectorAll('.pill[data-src]').forEach(x=>x.classList.toggle('active', x.dataset.src==='point'));
+    document.querySelectorAll('.pill[data-src]').forEach(x=>{ if(x.dataset.src!=='point'){x.style.opacity='0.4'; x.style.pointerEvents='none';} });
+  } else {
+    document.querySelectorAll('.pill[data-src]').forEach(x=>{ x.style.opacity=''; x.style.pointerEvents=''; });
+  }
+  compute();
+}));
+document.querySelectorAll('.pill[data-q]').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.pill[data-q]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); Qdir=parseFloat(p.dataset.q); compute();
+}));
+document.querySelectorAll('.pill[data-recv]').forEach(p=>p.addEventListener('click',()=>{
+  document.querySelectorAll('.pill[data-recv]').forEach(x=>x.classList.remove('active'));
+  p.classList.add('active'); recvCurve=p.dataset.recv; updateFreqValues();
+}));
+
+$('lang-it').addEventListener('click',()=>{lang='it';$('lang-it').classList.add('active');$('lang-en').classList.remove('active');applyLang();});
+$('lang-en').addEventListener('click',()=>{lang='en';$('lang-en').classList.add('active');$('lang-it').classList.remove('active');applyLang();});
+
+function dirLabel(){ return Qdir===8?t('d_corner'):Qdir===4?t('d_edge'):Qdir===2?t('d_half'):t('d_free'); }
+$('btn-copy').addEventListener('click',()=>{
+  const r=Math.max(0.1,parseFloat($('r').value)||1); const lp=lpAt(r);
+  let txt=t('cp_title')+'\n'+t('s_'+srcType)+'\n';
+  if (inMode==='lw'){ txt+='Lw='+fmt(parseFloat($('Lw').value)||0,1)+' dB ('+dirLabel()+', Q'+Qdir+')\n'; }
+  else { txt+='Lp0='+fmt(parseFloat($('Lp0').value)||0,1)+' dB @ '+fmt(parseFloat($('r0').value)||0,1)+' m\n'; }
+  txt+=t('level')+' '+t('at')+' '+fmt(r,1)+' m = '+fmt(lp,1)+' dB';
+  navigator.clipboard.writeText(txt).then(()=>{const b=$('btn-copy');const o=b.textContent;b.textContent='\u2713';setTimeout(()=>b.textContent=o,1200);}).catch(()=>{});
+});
+
+$('btn-print').addEventListener('click',()=>window.exportPDF('SSSdB', buildPrint));
+
+function buildPrint(){
+  const headerLogo=document.querySelector('footer img').src;
+  const now=new Date().toLocaleDateString(lang==='it'?'it-IT':'en-GB');
+  const r=Math.max(0.1,parseFloat($('r').value)||1); const lp=lpAt(r);
+  let rows='<div class="pr-item"><span class="pr-lbl">'+t('srctype')+'</span><span class="pr-val">'+t('s_'+srcType)+'</span></div>';
+  if (inMode==='lw'){ rows+='<div class="pr-item"><span class="pr-lbl">Lw</span><span class="pr-val">'+fmt(parseFloat($('Lw').value)||0,1)+' dB</span></div>'
+    +'<div class="pr-item"><span class="pr-lbl">'+t('dir')+'</span><span class="pr-val">'+dirLabel()+' (Q'+Qdir+')</span></div>'; }
+  else { rows+='<div class="pr-item"><span class="pr-lbl">Lp\u2080</span><span class="pr-val">'+fmt(parseFloat($('Lp0').value)||0,1)+' dB</span></div>'
+    +'<div class="pr-item"><span class="pr-lbl">r\u2080</span><span class="pr-val">'+fmt(parseFloat($('r0').value)||0,1)+' m</span></div>'; }
+  rows+='<div class="pr-item"><span class="pr-lbl">r</span><span class="pr-val">'+fmt(r,1)+' m</span></div>';
+  let freqSec='';
+  if($('recv-chart') && $('recv-chart').innerHTML){
+    freqSec='<div class="pr-section"><h2>'+t('freq')+'</h2><div class="pr-grid">'
+      +'<div class="pr-item"><span class="pr-lbl">Leq</span><span class="pr-val">'+$('freq-lin').textContent+'</span></div>'
+      +'<div class="pr-item"><span class="pr-lbl">LAeq</span><span class="pr-val">'+$('freq-dba').textContent+'</span></div>'
+      +'<div class="pr-item"><span class="pr-lbl">LCeq</span><span class="pr-val">'+$('freq-lc').textContent+'</span></div>'
+      +'<div class="pr-item"><span class="pr-lbl">NR</span><span class="pr-val">'+$('freq-nr').textContent+'</span></div>'
+      +'<div class="pr-item"><span class="pr-lbl">NC</span><span class="pr-val">'+$('freq-nc').textContent+'</span></div></div>'
+      +'<div style="text-align:center;margin-top:8px;"><svg viewBox="0 0 340 210" width="500" height="309" xmlns="http://www.w3.org/2000/svg">'+$('recv-chart').innerHTML+'</svg></div></div>';
+  }
+  return '<div class="pr-header"><img src="'+headerLogo+'"><div><h1>'+t('cp_title')+'</h1>'
+    +'<div class="pr-sub">Studio Sound Service</div><div class="pr-date">'+now+'</div></div></div>'
+    +'<div class="pr-headline"><div class="v">'+fmt(lp,1)+' dB</div><div class="d">'+t('level')+' '+t('at')+' '+fmt(r,1)+' m</div></div>'
+    +'<div class="pr-section"><h2>'+t('data')+'</h2><div class="pr-grid">'+rows+'</div></div>'
+    +'<div class="pr-section"><h2>'+t('curve')+'</h2><div class="pr-chart"><svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">'+chartFor(600,250)+'</svg></div></div>'
+    +freqSec
+    +'<div class="pr-footer">Studio Sound Service \u00b7 '+t('foot2')+' \u00b7 studiosoundservice.com</div>';
+}
+// chart generator reused at print size
+function chartFor(W,H){
+  const c=colors(); const ML=40,MR=14,MT=16,MB=30;
+  const r=Math.max(0.1,parseFloat($('r').value)||1), r0=Math.max(0.1,parseFloat($('r0').value)||1);
+  const ref=inMode==='lw'?r:r0; const rmin=Math.max(0.25,Math.min(ref,r)/2), rmax=Math.max(ref,r)*2;
+  const lx=v=>Math.log10(v); const xS=v=>ML+(lx(v)-lx(rmin))/(lx(rmax)-lx(rmin))*(W-ML-MR);
+  let lpMin=Infinity,lpMax=-Infinity; for(let rr=rmin;rr<=rmax*1.001;rr*=1.05){const v=lpAt(rr);lpMin=Math.min(lpMin,v);lpMax=Math.max(lpMax,v);}
+  let ymin=Math.floor((lpMin-4)/5)*5, ymax=Math.ceil((lpMax+4)/5)*5; if(ymax-ymin<10)ymax=ymin+10;
+  const yS=v=>(H-MB)-(v-ymin)/(ymax-ymin)*(H-MT-MB);
+  let s=''; for(let yv=ymin;yv<=ymax;yv+=5){const y=yS(yv); s+='<line x1="'+ML+'" y1="'+y.toFixed(1)+'" x2="'+(W-MR)+'" y2="'+y.toFixed(1)+'" stroke="#ddd" stroke-width="0.5"/>'; s+='<text x="'+(ML-4)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="11" fill="#888">'+yv+'</text>';}
+  let path='',first=true; for(let rr=rmin;rr<=rmax*1.001;rr*=1.03){const x=xS(rr),y=yS(lpAt(rr));path+=(first?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';first=false;}
+  s+='<path d="'+path+'" fill="none" stroke="'+c.red+'" stroke-width="2.5"/>';
+  const xt=xS(r),yt=yS(lpAt(r)); s+='<circle cx="'+xt.toFixed(1)+'" cy="'+yt.toFixed(1)+'" r="5" fill="'+c.red+'"/>';
+  return s;
+}
+
+applyLang();
+
+</script>
+<script>
+(function(){
+  var bg=document.getElementById('modal-bg'), btn=document.getElementById('help-btn'), x=document.getElementById('modal-x');
+  if(btn) btn.addEventListener('click',function(){bg.classList.add('open');});
+  if(x) x.addEventListener('click',function(){bg.classList.remove('open');});
+  if(bg) bg.addEventListener('click',function(e){if(e.target===bg)bg.classList.remove('open');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')bg.classList.remove('open');});
+
+  // Shared PDF export: renders each report section to its own image and lays them
+  // across A4 pages, starting a new page when a section would be split.
+  // Falls back to the browser print dialog if the libraries are unavailable (offline).
+  window.exportPDF = function(name, buildFn){
+    var blk = document.getElementById('print-block');
+    try { blk.innerHTML = buildFn(); } catch(e){ window.print(); return; }
+    var jspdfNS = window.jspdf || window.jsPDF;
+    if (!(jspdfNS && window.html2canvas)) { window.print(); return; }
+    var JsPDF = jspdfNS.jsPDF || jspdfNS;
+    blk.classList.add('pdf-capture');
+    var pdf = new JsPDF('p','mm','a4');
+    var pw=210, ph=297, m=10, iw=pw-2*m, pageH=ph-2*m;
+    var kids = Array.prototype.slice.call(blk.children);
+    var i = 0, y = m;
+    function done(){ blk.classList.remove('pdf-capture'); pdf.save((name||'report')+'.pdf'); }
+    function fail(){ blk.classList.remove('pdf-capture'); window.print(); }
+    function step(){
+      if (i >= kids.length){ done(); return; }
+      var el = kids[i++];
+      window.html2canvas(el, {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false}).then(function(canvas){
+        var img = canvas.toDataURL('image/jpeg', 0.92);
+        var h = canvas.height*iw/canvas.width;
+        if (h > pageH){
+          if (y > m) { pdf.addPage(); y = m; }
+          var nn = Math.ceil(h/pageH - 0.0001);
+          for (var k=0;k<nn;k++){ if(k>0) pdf.addPage(); pdf.addImage(img,'JPEG', m, m - k*pageH, iw, h); }
+          pdf.addPage(); y = m;
+        } else {
+          if (y + h > m + pageH){ pdf.addPage(); y = m; }
+          pdf.addImage(img,'JPEG', m, y, iw, h);
+          y += h + 2.5;
+        }
+        step();
+      }).catch(fail);
+    }
+    step();
+  };
+})();
+</script>
+</body>
+</html>
